@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<edmx:Edmx xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx" Version="3.0">
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <edmx:Diagrams>
+      <Diagram DiagramId="8504cbec2a0640b1ad53564ae5abb0ab" Name="Employee">
+        <EntityTypeShape EntityType="AdventureWorksModel.Employee" Width="1.75" PointX="0.5"
+                         PointY="0.5"/>
+        <EntityTypeShape EntityType="AdventureWorksModel.Person" Width="1.75" PointX="3" PointY="0.5"/>
+        <AssociationConnector Association="AdventureWorksModel.Employee_BusinessEntityId"/>
+        <EntityTypeShape EntityType="AdventureWorksModel.BusinessEntity" Width="1.5" PointX="5.5"
+                         PointY="0.5"/>
+        <AssociationConnector Association="AdventureWorksModel.Person_BusinessEntityId"/>
+        <EntityTypeShape EntityType="AdventureWorksModel.Address" Width="1.75" PointX="3" PointY="4.75"
+                         IsExpanded="false"/>
+        <EntityTypeShape EntityType="AdventureWorksModel.BusinessEntityAddress" Width="1.875"
+                         PointX="5.25"
+                         PointY="2.75"/>
+        <AssociationConnector Association="AdventureWorksModel.BusinessEntityAddress_AddressId"/>
+        <AssociationConnector Association="AdventureWorksModel.BusinessEntityAddress_BusinessEntity"/>
+      </Diagram>
+      <Diagram DiagramId="72f37ef983ac4bbd9856738889990ba1" Name="Sales">
+        <EntityTypeShape EntityType="AdventureWorksModel.Employee" Width="1.75" PointX="0.5"
+                         PointY="0.5"/>
+        <EntityTypeShape EntityType="AdventureWorksModel.SalesPerson" Width="1.75" PointX="3"
+                         PointY="1.125"/>
+        <AssociationConnector Association="AdventureWorksModel.SalesPerson_BusinessEntityId"/>
+        <EntityTypeShape EntityType="AdventureWorksModel.Store" Width="1.75" PointX="5.5" PointY="1.375"/>
+        <AssociationConnector Association="AdventureWorksModel.Store_SalesPersonId"/>
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module xmlns="http://www.xomega.net/omodel"
+        xmlns:clr="http://www.xomega.net/clr"
+        xmlns:xfk="http://www.xomega.net/framework"
+        name="framework">
+  <types>
+    <type name="list" base="string">
+      <usage generic="true"/>
+      <doc>
+        <summary>Base class for types that represent a list of values.</summary>
+      </doc>
+    </type>
+    <type name="string list" base="list">
+      <config>
+        <xfk:property class="TextProperty" namespace="Xomega.Framework.Properties" multi-value="true" tsModule="xomega"/>
+        <clr:type name="List&lt;string&gt;" namespace="System.Collections.Generic"/>
+      </config>
+      <usage generic="true"/>
+      <doc>
+        <summary>Unlimited list of strings.</summary>
+      </doc>
+    </type>
+    <type name="integer list" base="list">
+      <config>
+        <xfk:property class="IntegerProperty" namespace="Xomega.Framework.Properties" multi-value="true" tsModule="xomega"/>
+        <clr:type name="List&lt;int&gt;" namespace="System.Collections.Generic"/>
+      </config>
+      <usage generic="true"/>
+      <doc>
+        <summary>Unlimited list of integers.</summary>
+      </doc>
+    </type>
+  </types>
+</module>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module xmlns="http://www.xomega.net/omodel" xmlns:xfk="http://www.xomega.net/framework"
+        xmlns:svc="http://www.xomega.net/svc"
+        xmlns:rest="http://www.xomega.net/rest"
+        xmlns:ui="http://www.xomega.net/ui"
+        xmlns:asp="clr-namespace:System.Web.UI.WebControls;assembly=System.Web"
+        xmlns:sql="http://www.xomega.net/sql"
+        xmlns:clr="http://www.xomega.net/clr"
+        xmlns:edm="http://www.xomega.net/edm"
+        name="human resources">
+  <types>
+    <type name="department" base="small int enumeration">
+      <enum ref="department"/>
+    </type>
+  </types>
+  <objects>
+    <object name="department">
+      <fields>
+        <field name="department id" type="department" key="serial" required="true">
+          <config>
+            <sql:column name="DepartmentID"/>
+          </config>
+        </field>
+        <field name="name" type="name" required="true">
+          <config>
+            <sql:column name="Name"/>
+          </config>
+          <doc>
+            <summary>Name of the department.</summary>
+          </doc>
+        </field>
+        <field name="group name" type="name" required="true">
+          <config>
+            <sql:column name="GroupName"/>
+          </config>
+          <doc>
+            <summary>Name of the group to which the department belongs.</summary>
+          </doc>
+        </field>
+        <field name="modified date" type="date time" required="true">
+          <config>
+            <sql:column name="ModifiedDate" default="(getdate())"/>
+          </config>
+          <doc>
+            <summary>Date and time the record was last updated.</summary>
+          </doc>
+        </field>
+      </fields>
+      <operations>
+        <operation name="read enum">
+          <output list="true">
+            <param name="department id"/>
+            <param name="name"/>
+            <param name="group name"/>
+          </output>
+          <config>
+            <rest:method verb="GET" uri-template="department/enum"/>
+            <xfk:enum-cache enum-name="department" id-param="department id" desc-param="name"/>
+          </config>
+          <doc>
+            <summary>Reads enumeration data for Department.</summary>
+          </doc>
+        </operation>
+        <doc>
+          <summary>A service for querying and managing Department objects.</summary>
+        </doc>
+      </operations>
+      <config>
+        <sql:table name="HumanResources.Department"/>
+      </config>
+      <doc>
+        <summary>Lookup table containing the departments within the Adventure Works Cycles company.</summary>
+      </doc>
+    </object>
+  </objects>
+</module>

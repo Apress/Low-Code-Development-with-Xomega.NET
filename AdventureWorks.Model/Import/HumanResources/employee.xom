@@ -1,0 +1,825 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module xmlns="http://www.xomega.net/omodel" xmlns:xfk="http://www.xomega.net/framework"
+        xmlns:svc="http://www.xomega.net/svc"
+        xmlns:rest="http://www.xomega.net/rest"
+        xmlns:ui="http://www.xomega.net/ui"
+        xmlns:sql="http://www.xomega.net/sql"
+        xmlns:clr="http://www.xomega.net/clr"
+        xmlns:edm="http://www.xomega.net/edm"
+        name="human resources">
+  <types>
+    <type name="employee" base="person">
+      <config>
+        <xfk:property class="EnumIntProperty" namespace="Xomega.Framework.Properties"/>
+        <ui:blazor-control>
+          <XAutoComplete/>
+        </ui:blazor-control>
+      </config>
+      <enum ref="employee"/>
+    </type>
+    <type name="gender" base="enumeration" size="1">
+      <enum ref="gender"/>
+    </type>
+    <type name="marital status" base="enumeration" size="1">
+      <config>
+        <ui:blazor-control multi-value="true">
+          <XOptions/>
+        </ui:blazor-control>
+      </config>
+      <enum ref="marital status"/>
+    </type>
+    <type name="generation operator" base="operator">
+      <enum ref="generation operator"/>
+    </type>
+    <type name="org level operator" base="operator">
+      <enum ref="org level operator"/>
+    </type>
+    <type name="pay frequency" base="tiny int enumeration">
+      <enum ref="pay frequency"/>
+    </type>
+  </types>
+  <fieldsets>
+    <fieldset name="employee department history">
+      <field name="start date" type="date" required="true">
+        <config>
+          <sql:column name="StartDate"/>
+        </config>
+        <doc>
+          <summary>Date the employee started work in the department.</summary>
+        </doc>
+      </field>
+      <field name="department id" type="department" required="true">
+        <config>
+          <sql:column name="DepartmentID"/>
+        </config>
+        <doc>
+          <summary>Department in which the employee worked including currently. Foreign key to Department.DepartmentID.</summary>
+        </doc>
+      </field>
+      <field name="shift id" type="shift" required="true">
+        <config>
+          <sql:column name="ShiftID"/>
+        </config>
+        <doc>
+          <summary>Identifies which 8-hour shift the employee works. Foreign key to Shift.Shift.ID.</summary>
+        </doc>
+      </field>
+    </fieldset>
+  </fieldsets>
+  <enums>
+    <enum name="gender">
+      <item name="Male" value="M"/>
+      <item name="Female" value="F"/>
+    </enum>
+    <enum name="marital status">
+      <item name="Single" value="S"/>
+      <item name="Married" value="M"/>
+      <item name="Divorced" value="D"/>
+      <item name="Widowed" value="W"/>
+    </enum>
+    <enum name="generation operator" base="base operators">
+      <item name="Baby Boomers" value="[1946-01-01,1965-01-01)"/>
+      <item name="Generation X" value="[1965-01-01,1981-01-01)"/>
+      <item name="Millennials" value="[1981-01-01,1997-01-01)"/>
+      <item name="Generation Z" value="[1997-01-01,2013-01-01)"/>
+      <item name="Generation Alpha" value="[2010-01-01,ct)"/>
+      <item name="Is Between" value="BW">
+        <prop ref="addl props" value="2"/>
+      </item>
+    </enum>
+    <enum name="org level operator" base="base operators">
+      <item name="Above" value="LT_NL">
+        <prop ref="addl props" value="1"/>
+      </item>
+      <item name="Below" value="GT">
+        <prop ref="addl props" value="1"/>
+      </item>
+      <item name="Equal" value="EQ">
+        <prop ref="addl props" value="1"/>
+      </item>
+      <item name="Between" value="BW">
+        <prop ref="addl props" value="2"/>
+      </item>
+    </enum>
+    <enum name="pay frequency">
+      <item name="Monthly" value="1"/>
+      <item name="Biweekly" value="2"/>
+    </enum>
+  </enums>
+  <structs>
+    <struct name="employee properties">
+      <param name="shift start" type="time"/>
+      <param name="shift end" type="time"/>
+      <param name="annual pay" type="money"/>
+      <config>
+        <xfk:add-to-object class="EmployeeObject"/>
+      </config>
+      <usage generic="true"/>
+    </struct>
+  </structs>
+  <objects>
+    <object name="employee">
+      <fields>
+        <field name="business entity id" type="employee" key="supplied" required="true">
+          <config>
+            <sql:column name="BusinessEntityID"/>
+          </config>
+        </field>
+        <field name="national id number" type="string15" required="true">
+          <config>
+            <sql:column name="NationalIDNumber"/>
+          </config>
+          <doc>
+            <summary>Unique national identification number such as a social security number.</summary>
+          </doc>
+        </field>
+        <field name="login id" type="string256" required="true">
+          <config>
+            <sql:column name="LoginID"/>
+          </config>
+          <doc>
+            <summary>Network login.</summary>
+          </doc>
+        </field>
+        <field name="organization node" type="hierarchy id">
+          <config>
+            <sql:column name="OrganizationNode"/>
+          </config>
+          <doc>
+            <summary>Where the employee is located in corporate hierarchy.</summary>
+          </doc>
+        </field>
+        <field name="organization level" type="small int">
+          <config>
+            <sql:column name="OrganizationLevel" computed="([OrganizationNode].[GetLevel]())"/>
+          </config>
+          <doc>
+            <summary>The depth of the employee in the corporate hierarchy.</summary>
+          </doc>
+        </field>
+        <field name="job title" type="name" required="true">
+          <config>
+            <sql:column name="JobTitle"/>
+          </config>
+          <doc>
+            <summary>Work title such as Buyer or Sales Representative.</summary>
+          </doc>
+        </field>
+        <field name="birth date" type="date" required="true">
+          <config>
+            <sql:column name="BirthDate"/>
+          </config>
+          <doc>
+            <summary>Date of birth.</summary>
+          </doc>
+        </field>
+        <field name="marital status" type="marital status" required="true">
+          <config>
+            <sql:column name="MaritalStatus"/>
+          </config>
+          <doc>
+            <summary>M = Married, S = Single</summary>
+          </doc>
+        </field>
+        <field name="gender" type="gender" required="true">
+          <config>
+            <sql:column name="Gender"/>
+          </config>
+          <doc>
+            <summary>M = Male, F = Female</summary>
+          </doc>
+        </field>
+        <field name="hire date" type="date" required="true">
+          <config>
+            <sql:column name="HireDate"/>
+          </config>
+          <doc>
+            <summary>Employee hired on this date.</summary>
+          </doc>
+        </field>
+        <field name="salaried flag" type="boolean" required="true">
+          <config>
+            <sql:column name="SalariedFlag" default="((1))"/>
+          </config>
+          <doc>
+            <summary>Job classification. 0 = Hourly, not exempt from collective bargaining. 1 = Salaried, exempt from collective bargaining.</summary>
+          </doc>
+        </field>
+        <field name="vacation hours" type="small int" required="true">
+          <config>
+            <sql:column name="VacationHours" default="((0))"/>
+          </config>
+          <doc>
+            <summary>Number of available vacation hours.</summary>
+          </doc>
+        </field>
+        <field name="sick leave hours" type="small int" required="true">
+          <config>
+            <sql:column name="SickLeaveHours" default="((0))"/>
+          </config>
+          <doc>
+            <summary>Number of available sick leave hours.</summary>
+          </doc>
+        </field>
+        <field name="current flag" type="boolean" required="true">
+          <config>
+            <sql:column name="CurrentFlag" default="((1))"/>
+          </config>
+          <doc>
+            <summary>0 = Inactive, 1 = Active</summary>
+          </doc>
+        </field>
+        <field name="rowguid" type="guid" required="true">
+          <config>
+            <sql:column name="rowguid" default="(newid())"/>
+          </config>
+          <doc>
+            <summary>ROWGUIDCOL number uniquely identifying the record. Used to support a merge replication sample.</summary>
+          </doc>
+        </field>
+        <field name="modified date" type="date time" required="true">
+          <config>
+            <sql:column name="ModifiedDate" default="(getdate())"/>
+          </config>
+          <doc>
+            <summary>Date and time the record was last updated.</summary>
+          </doc>
+        </field>
+      </fields>
+      <operations>
+        <operation name="read" type="read">
+          <input>
+            <param name="business entity id"/>
+            <config>
+              <xfk:add-to-object class="EmployeeObject"/>
+            </config>
+          </input>
+          <output>
+            <param name="manager id" type="employee"/>
+            <param name="department id" type="department"/>
+            <param name="shift id" type="shift"/>
+            <param name="pay rate" type="money"/>
+            <param name="pay frequency" type="pay frequency"/>
+            <param name="email address" type="name"/>
+            <param name="phone number" type="phone number"/>
+            <param name="phone number type id" type="phone number type"/>
+            <param name="title" type="person title"/>
+            <param name="first name" type="name"/>
+            <param name="middle name" type="name"/>
+            <param name="last name" type="name"/>
+            <param name="suffix" type="person suffix"/>
+            <param name="national id number"/>
+            <param name="login id"/>
+            <param name="organization level"/>
+            <param name="job title"/>
+            <param name="birth date"/>
+            <param name="marital status"/>
+            <param name="gender"/>
+            <param name="hire date"/>
+            <param name="salaried flag" type="yesno"/>
+            <param name="vacation hours"/>
+            <param name="sick leave hours"/>
+            <param name="current flag" type="yesno"/>
+            <struct name="address">
+              <param name="address id" type="address" required="true"/>
+              <param name="address line1" type="string"/>
+              <param name="address line2" type="string"/>
+              <param name="city" type="string"/>
+              <param name="state province id" type="state province" required="true"/>
+              <param name="postal code" type="string"/>
+              <param name="country" type="country region"/>
+              <config>
+                <xfk:add-to-object class="EmployeeAddressObject"/>
+              </config>
+            </struct>
+            <struct name="reports" list="true">
+              <param name="employee id" type="employee"/>
+              <param name="last name" type="name"/>
+              <param name="first name" type="name"/>
+              <param name="job title"/>
+              <config>
+                <xfk:add-to-object class="EmployeeReportsList"/>
+              </config>
+            </struct>
+            <config>
+              <xfk:add-to-object class="EmployeeObject"/>
+            </config>
+          </output>
+          <config>
+            <rest:method verb="GET" uri-template="employee/{business entity id}"/>
+          </config>
+          <doc>
+            <summary>Reads the values of a Employee object by its key.</summary>
+          </doc>
+        </operation>
+        <operation name="create" type="create">
+          <input arg="data">
+            <param name="manager id" type="employee"/>
+            <param name="department id" type="department" required="true"/>
+            <param name="shift id" type="shift" required="true"/>
+            <param name="pay rate" type="money" required="true"/>
+            <param name="pay frequency" type="pay frequency" required="true"/>
+            <param name="email address" type="name" required="true"/>
+            <param name="phone number" type="phone number"/>
+            <param name="phone number type id" type="phone number type"/>
+            <param name="title" type="person title"/>
+            <param name="first name" type="name" required="true"/>
+            <param name="middle name" type="name"/>
+            <param name="last name" type="name" required="true"/>
+            <param name="suffix" type="person suffix"/>
+            <param name="national id number"/>
+            <param name="login id"/>
+            <param name="job title"/>
+            <param name="birth date"/>
+            <param name="marital status"/>
+            <param name="gender"/>
+            <param name="hire date"/>
+            <param name="salaried flag" type="yesno"/>
+            <param name="vacation hours"/>
+            <param name="sick leave hours"/>
+            <param name="current flag" type="yesno"/>
+            <struct name="address">
+              <param name="address id" type="address" required="true"/>
+              <config>
+                <xfk:add-to-object class="EmployeeAddressObject"/>
+              </config>
+            </struct>
+            <config>
+              <xfk:add-to-object class="EmployeeObject"/>
+            </config>
+          </input>
+          <output>
+            <param name="business entity id"/>
+            <config>
+              <xfk:add-to-object class="EmployeeObject"/>
+            </config>
+          </output>
+          <config>
+            <rest:method verb="POST" uri-template="employee"/>
+          </config>
+          <doc>
+            <summary>Creates a new Employee object using the specified data.</summary>
+          </doc>
+        </operation>
+        <operation name="update" type="update">
+          <input>
+            <param name="business entity id"/>
+            <struct name="data">
+              <param name="manager id" type="employee"/>
+              <param name="department id" type="department" required="true"/>
+              <param name="shift id" type="shift" required="true"/>
+              <param name="pay rate" type="money" required="true"/>
+              <param name="pay frequency" type="pay frequency" required="true"/>
+              <param name="email address" type="name" required="true"/>
+              <param name="phone number" type="phone number"/>
+              <param name="phone number type id" type="phone number type"/>
+              <param name="title" type="person title"/>
+              <param name="first name" type="name" required="true"/>
+              <param name="middle name" type="name"/>
+              <param name="last name" type="name" required="true"/>
+              <param name="suffix" type="person suffix"/>
+              <param name="national id number"/>
+              <param name="login id"/>
+              <param name="job title"/>
+              <param name="birth date"/>
+              <param name="marital status"/>
+              <param name="gender"/>
+              <param name="hire date"/>
+              <param name="salaried flag" type="yesno"/>
+              <param name="vacation hours"/>
+              <param name="sick leave hours"/>
+              <param name="current flag" type="yesno"/>
+              <struct name="address">
+                <param name="address id" type="address" required="true"/>
+                <config>
+                  <xfk:add-to-object class="EmployeeAddressObject"/>
+                </config>
+              </struct>
+              <config>
+                <xfk:add-to-object class="EmployeeObject"/>
+              </config>
+            </struct>
+            <config>
+              <xfk:add-to-object class="EmployeeObject"/>
+            </config>
+          </input>
+          <config>
+            <rest:method verb="PUT" uri-template="employee/{business entity id}"/>
+          </config>
+          <doc>
+            <summary>Updates existing or creates a new Employee object using the specified data.</summary>
+          </doc>
+        </operation>
+        <operation name="read list" type="readlist">
+          <input>
+            <struct name="criteria">
+              <param name="country" type="country region"/>
+              <param name="state" type="state province" list="true"/>
+              <param name="full name" type="string"/>
+              <param name="national id number"/>
+              <param name="login id"/>
+              <param name="organization level"/>
+              <param name="job title"/>
+              <param name="birth date"/>
+              <param name="marital status" list="true"/>
+              <param name="gender"/>
+              <param name="hire date"/>
+              <param name="salaried flag" type="yesno"/>
+              <param name="current flag" type="yesno"/>
+              <param name="modified date"/>
+              <config>
+                <xfk:add-to-object class="EmployeeCriteria"/>
+              </config>
+            </struct>
+          </input>
+          <output list="true">
+            <param name="business entity id"/>
+            <param name="full name" type="string"/>
+            <param name="organization level"/>
+            <param name="job title"/>
+            <param name="sales" type="yesno"/>
+            <param name="city state" type="string"/>
+            <param name="gender"/>
+            <param name="private marital status" type="marital status"/>
+            <param name="private birth date" type="date"/>
+            <param name="hire date"/>
+            <param name="private salaried flag" type="yesno"/>
+            <config>
+              <xfk:add-to-object class="EmployeeList"/>
+            </config>
+          </output>
+          <config>
+            <rest:method verb="GET" uri-template="employee?{criteria}"/>
+            <xfk:paging mode="client"/>
+          </config>
+          <doc>
+            <summary>Reads a list of Employee objects based on the specified criteria.</summary>
+          </doc>
+        </operation>
+        <operation name="read enum">
+          <output list="true">
+            <param name="business entity id"/>
+            <param name="name" type="string"/>
+            <param name="organization level"/>
+            <param name="job title"/>
+            <param name="current flag"/>
+          </output>
+          <config>
+            <rest:method verb="GET" uri-template="employee/enum"/>
+            <xfk:enum-cache enum-name="employee" id-param="business entity id"
+                            desc-param="name" is-active-param="current flag"/>
+          </config>
+          <doc>
+            <summary>Reads enumeration data for Employee.</summary>
+          </doc>
+        </operation>
+        <doc>
+          <summary>A service for querying and managing Employee objects.</summary>
+        </doc>
+      </operations>
+      <config>
+        <sql:table name="HumanResources.Employee">
+          <sql:trigger name="dEmployee"/>
+        </sql:table>
+        <edm:customize extend="true"/>
+        <svc:customize extend="true" preserve-on-clean="true"/>
+      </config>
+      <doc>
+        <summary>Employee information such as salary, department, and title.</summary>
+      </doc>
+      <subobjects>
+        <object name="pay history">
+          <fields>
+            <field name="rate change date" key="supplied" type="date time" required="true">
+              <config>
+                <sql:column name="RateChangeDate"/>
+              </config>
+              <doc>
+                <summary>Date the change in pay is effective</summary>
+              </doc>
+            </field>
+            <field name="rate" type="money" required="true">
+              <config>
+                <sql:column name="Rate"/>
+              </config>
+              <doc>
+                <summary>Salary hourly rate.</summary>
+              </doc>
+            </field>
+            <field name="pay frequency" type="pay frequency" required="true">
+              <config>
+                <sql:column name="PayFrequency"/>
+              </config>
+              <doc>
+                <summary>1 = Salary received monthly, 2 = Salary received biweekly</summary>
+              </doc>
+            </field>
+            <field name="modified date" type="date time" required="true">
+              <config>
+                <sql:column name="ModifiedDate" default="(getdate())"/>
+              </config>
+              <doc>
+                <summary>Date and time the record was last updated.</summary>
+              </doc>
+            </field>
+          </fields>
+          <operations>
+            <operation name="read list" type="readlist">
+              <input>
+                <param name="business entity id" type="employee" required="true"/>
+                <config>
+                  <xfk:add-to-object class="EmployeeObject"/>
+                </config>
+              </input>
+              <output list="true">
+                <param name="rate"/>
+                <param name="pay frequency"/>
+                <param name="rate change date" type="date"/>
+                <config>
+                  <xfk:add-to-object class="EmployeePayHistoryList"/>
+                </config>
+              </output>
+              <config>
+                <xfk:paging mode="none"/>
+                <rest:method verb="GET" uri-template="employee/{business entity id}/pay-history"/>
+                <xfk:paging mode="client"/>
+              </config>
+              <doc>
+                <summary>Reads a list of Employee Pay History objects based on the specified criteria.</summary>
+              </doc>
+            </operation>
+            <doc>
+              <summary>A service for querying and managing Employee Pay History objects.</summary>
+            </doc>
+          </operations>
+          <config>
+            <sql:table name="HumanResources.EmployeePayHistory">
+              <sql:parent-foreign-key delete="no action"/>
+            </sql:table>
+          </config>
+          <doc>
+            <summary>Employee pay history.</summary>
+          </doc>
+        </object>
+        <object name="department history">
+          <fields>
+            <fieldset ref="employee department history" key="supplied" required="true"/>
+            <field name="end date" type="date">
+              <config>
+                <sql:column name="EndDate"/>
+              </config>
+              <doc>
+                <summary>Date the employee left the department. NULL = Current department.</summary>
+              </doc>
+            </field>
+            <field name="modified date" type="date time" required="true">
+              <config>
+                <sql:column name="ModifiedDate" default="(getdate())"/>
+              </config>
+              <doc>
+                <summary>Date and time the record was last updated.</summary>
+              </doc>
+            </field>
+          </fields>
+          <operations>
+            <operation name="read list" type="readlist">
+              <input>
+                <param name="business entity id" type="employee" required="true"/>
+                <config>
+                  <xfk:add-to-object class="EmployeeObject"/>
+                </config>
+              </input>
+              <output list="true">
+                <param name="department id" type="department" required="true"/>
+                <param name="shift id" type="shift" required="true"/>
+                <param name="start date" type="date" required="true"/>
+                <param name="end date"/>
+                <config>
+                  <xfk:add-to-object class="EmployeeDepartmentHistoryList"/>
+                </config>
+              </output>
+              <config>
+                <xfk:paging mode="none"/>
+                <rest:method verb="GET" uri-template="employee/{business entity id}/department-history"/>
+                <xfk:paging mode="client"/>
+              </config>
+              <doc>
+                <summary>Reads a list of Employee Department History objects based on the specified criteria.</summary>
+              </doc>
+            </operation>
+            <doc>
+              <summary>A service for querying and managing Employee Department History objects.</summary>
+            </doc>
+          </operations>
+          <config>
+            <sql:table name="HumanResources.EmployeeDepartmentHistory">
+              <sql:parent-foreign-key delete="no action"/>
+            </sql:table>
+          </config>
+          <doc>
+            <summary>Employee department transfers.</summary>
+          </doc>
+        </object>
+      </subobjects>
+    </object>
+  </objects>
+  <xfk:data-objects>
+    <xfk:data-object class="EmployeeAddressObject" customize="true">
+      <ui:display>
+        <ui:fields field-cols="2">
+          <ui:field param="address id" hidden="true"/>
+          <ui:field param="state province id" label="State/Province"/>
+        </ui:fields>
+      </ui:display>
+      <ui:link name="create address" view="AddressView" child="true">
+        <ui:params>
+          <ui:param name="_action" value="create"/>
+        </ui:params>
+        <ui:result>
+          <ui:param name="address id" field="address id"/>
+          <ui:param name="address line1" field="address line1"/>
+          <ui:param name="address line2" field="address line2"/>
+          <ui:param name="city" field="city"/>
+          <ui:param name="postal code" field="postal code"/>
+          <ui:param name="state province id" field="state province id"/>
+          <ui:param name="country" field="country"/>
+        </ui:result>
+      </ui:link>
+      <ui:link name="edit address" view="AddressView" child="true">
+        <ui:params>
+          <ui:param name="address id" field="address id"/>
+        </ui:params>
+        <ui:result>
+          <ui:param name="address line1" field="address line1"/>
+          <ui:param name="address line2" field="address line2"/>
+          <ui:param name="city" field="city"/>
+          <ui:param name="postal code" field="postal code"/>
+          <ui:param name="state province id" field="state province id"/>
+          <ui:param name="country" field="country"/>
+        </ui:result>
+      </ui:link>
+      <ui:link name="lookup address" view="AddressListView" child="true">
+        <ui:params>
+          <ui:param name="_action" value="select"/>
+          <ui:param name="_selection" value="single"/>
+        </ui:params>
+        <ui:result>
+          <ui:param name="address id" field="address id"/>
+          <ui:param name="address line1" field="address line1"/>
+          <ui:param name="address line2" field="address line2"/>
+          <ui:param name="city" field="city"/>
+          <ui:param name="postal code" field="postal code"/>
+          <ui:param name="state province id" field="state province id"/>
+          <ui:param name="country" field="country"/>
+        </ui:result>
+      </ui:link>
+    </xfk:data-object>
+    <xfk:data-object class="EmployeeObject" customize="true">
+      <xfk:add-child name="reports" class="EmployeeReportsList"/>
+      <xfk:add-child name="department history" class="EmployeeDepartmentHistoryList"/>
+      <xfk:add-child name="pay history" class="EmployeePayHistoryList"/>
+      <xfk:add-child name="address" class="EmployeeAddressObject"/>
+      <ui:display>
+        <ui:fields>
+          <ui:field param="business entity id" hidden="true"/>
+        </ui:fields>
+        <ui:fields group="name" title="Employee Name">
+          <ui:field param="title"/>
+          <ui:field param="first name"/>
+          <ui:field param="middle name"/>
+          <ui:field param="last name"/>
+          <ui:field param="suffix"/>
+        </ui:fields>
+        <ui:fields group="personal" title="Personal Info">
+          <ui:field param="birth date"/>
+          <ui:field param="gender"/>
+          <ui:field param="national id number"/>
+          <ui:field param="marital status"/>
+          <ui:field param="login id"/>
+        </ui:fields>
+        <ui:fields group="email phone" title="Email / Phone">
+          <ui:field param="email address"/>
+          <ui:field param="phone number"/>
+          <ui:field param="phone number type id" label="Phone Number Type"/>
+        </ui:fields>
+        <ui:fields group="status">
+          <ui:field param="current flag" label="Is Current"/>
+          <ui:field param="hire date"/>
+        </ui:fields>
+        <ui:fields group="benefits">
+          <ui:field param="vacation hours"/>
+          <ui:field param="sick leave hours"/>
+        </ui:fields>
+        <ui:fields group="pay">
+          <ui:field param="salaried flag" label="Is Salaried"/>
+          <ui:field param="pay rate"/>
+          <ui:field param="pay frequency"/>
+          <ui:field param="annual pay" editable="false"/>
+        </ui:fields>
+        <ui:fields group="department">
+          <ui:field param="department id" label="Department"/>
+          <ui:field param="shift id" label="Shift"/>
+          <ui:field param="shift start" editable="false"/>
+          <ui:field param="shift end" editable="false"/>
+        </ui:fields>
+        <ui:fields group="position" field-cols="3">
+          <ui:field param="job title"/>
+          <ui:field param="manager id" label="Manager"/>
+          <ui:field param="organization level" label="Org Level"/>
+        </ui:fields>
+        <ui:panel-layout>
+          <ui:tabs>
+            <ui:tab title="Basic Info">
+              <ui:panel group="name" field-cols="1" panel-cols="2"/>
+              <ui:panel group="personal" field-cols="1" panel-cols="2"/>
+            </ui:tab>
+            <ui:tab title="Contact">
+              <ui:panel group="email phone" field-cols="3"/>
+              <ui:panel child="address" title="Home Address"/>
+            </ui:tab>
+            <ui:tab title="Employment">
+              <ui:panel group="status" field-cols="1" panel-cols="2"/>
+              <ui:panel group="benefits" field-cols="1" panel-cols="2" visible-flag=""/>
+              <ui:panel group="pay" visible-flag=""/>
+            </ui:tab>
+            <ui:tab title="Organization">
+              <ui:panel group="department"/>
+              <ui:panel group="position"/>
+              <ui:panel child="reports" title="Direct Reports" visible-flag=""/>
+            </ui:tab>
+            <ui:tab title="History" visible-flag="">
+              <ui:panel child="department history"/>
+              <ui:panel child="pay history" visible-flag=""/>
+            </ui:tab>
+          </ui:tabs>
+        </ui:panel-layout>
+      </ui:display>
+    </xfk:data-object>
+    <xfk:data-object class="EmployeeCriteria" customize="true">
+      <ui:display>
+        <ui:fields>
+          <ui:field param="country" op-none="true" static="true"/>
+          <ui:field param="state" op-none="true" static="true"/>
+          <ui:field param="job title" op-default="CN"/>
+          <ui:field param="gender" op-none="true"/>
+          <ui:field param="marital status" op-none="true"/>
+          <ui:field param="birth date" op-type="generation operator"/>
+          <ui:field param="organization level" label="Org Level" op-type="org level operator"/>
+        </ui:fields>
+      </ui:display>
+    </xfk:data-object>
+    <xfk:data-object class="EmployeeList" list="true" customize="true">
+      <ui:display>
+        <ui:fields>
+          <ui:field param="business entity id" hidden="true"/>
+          <ui:field param="city state" label="City/State"/>
+          <ui:field param="organization level" label="Level"/>
+          <ui:field param="private salaried flag" label="Salaried"/>
+          <ui:field param="private marital status" label="Marital Status"/>
+          <ui:field param="private birth date" label="Birth Date"/>
+        </ui:fields>
+      </ui:display>
+      <ui:link name="details" view="EmployeeView" child="true" mode="inline">
+        <ui:params>
+          <ui:param name="business entity id" field="business entity id"/>
+        </ui:params>
+        <ui:display on-selection="true"/>
+      </ui:link>
+      <ui:link name="new" view="EmployeeView" child="true" mode="inline">
+        <ui:params>
+          <ui:param name="_action" value="create"/>
+        </ui:params>
+      </ui:link>
+    </xfk:data-object>
+    <xfk:data-object class="EmployeePayHistoryList" list="true"/>
+    <xfk:data-object class="EmployeeDepartmentHistoryList" list="true">
+      <ui:display>
+        <ui:fields>
+          <ui:field param="department id" label="Department"/>
+          <ui:field param="shift id" label="Shift"/>
+        </ui:fields>
+      </ui:display>
+    </xfk:data-object>
+    <xfk:data-object class="EmployeeReportsList" list="true">
+      <ui:display>
+        <ui:fields>
+          <ui:field param="employee id" hidden="true"/>
+        </ui:fields>
+      </ui:display>
+    </xfk:data-object>
+  </xfk:data-objects>
+  <ui:views>
+    <ui:view name="EmployeeView" title="Employee" policy="Employee_View">
+      <ui:view-model data-object="EmployeeObject" customize="true"/>
+      <ui:main-link name="new employee" policy="Employee_Create">
+        <ui:params>
+          <ui:param name="_action" value="create"/>
+        </ui:params>
+      </ui:main-link>
+    </ui:view>
+    <ui:view name="EmployeeListView" title="Employee List" policy="Employee_View">
+      <ui:view-model data-object="EmployeeList"/>
+      <ui:main-link name="employee list"/>
+    </ui:view>
+  </ui:views>
+</module>
